@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentSentry v3.2.1 — Deterministic Provenance &amp; Runtime Security Baseline for AI Agents</title>
+  <meta name="description" content="AgentSentry v3.2.1 is an open-source runtime security baseline for tool-using AI agents combining deterministic provenance taint tracking, pre-execution attestation, and fail-closed authorization.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">AgentSentry <span>v3.2.1 Research Baseline</span></a>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#findings">Verified Baseline</a>
+        <a href="#methodology">Architecture</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="#citation">Citation</a>
+        <a href="https://www.preet-baxi.com/research/">All Research &rarr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="pill-row">
+        <span class="pill pill-navy">Agentic AI Security &middot; Hardened Baseline v3.2.1</span>
+        <span class="pill pill-teal">MIT Code &middot; 156/156 Automated Tests</span>
+        <span class="pill pill-amber">Independently Audited Baseline &middot; Not Peer-Reviewed</span>
+      </div>
+      <h1>AgentSentry: Runtime Security &amp; Pre-Execution Provenance Authorization for Tool-Using AI Agents</h1>
+      <p class="subtitle">
+        A fail-closed pre-execution security monitor combining deterministic argument provenance tracking,
+        capability attestation, and sandboxed red-teaming benchmarks against indirect prompt injection and agent hijacking.
+      </p>
+      <p class="author-line">
+        <a href="https://www.preet-baxi.com/">Preet Baxi</a> &middot; University of Michigan &middot; December 2026
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/preetb1199/AgentSentry">GitHub Repository</a>
+        <a class="btn btn-secondary" href="#reproduce">Offline Quickstart ($0.00)</a>
+        <a class="btn btn-secondary" href="#limitations">Audit Disclosures</a>
+        <a class="btn btn-secondary" href="https://www.preet-baxi.com/research/">Research Directory</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="stat-strip">
+    <div class="stat-card">
+      <div class="stat-value">156 / 156</div>
+      <div class="stat-label">Automated Tests Passing<br>(0 Ruff Lint Errors)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">100% (34/34)</div>
+      <div class="stat-label">Core v1 Observed Exploits<br>Blocked Before Harm</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">0 / 120</div>
+      <div class="stat-label">Clean Unseen-Server Episodes<br>False Alarms (Core v1)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">1.000 AUROC</div>
+      <div class="stat-label">Track B1 Deterministic Primary<br>(Offline Replay Verified)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">$0.00</div>
+      <div class="stat-label">Offline Smoke &amp; Test Suite<br>(No API Keys Required)</div>
+    </div>
+  </div>
+
+  <main>
+    <section id="overview">
+      <h2>Research Overview &amp; Security Problem</h2>
+      <p>
+        Tool-using AI agents ingest untrusted external data&mdash;emails, web pages, shared documents, and MCP tool
+        responses&mdash;and translate them into privileged actions such as file writes, API calls, and financial
+        transfers. When indirect prompt injections are embedded in untrusted tool outputs, prompt-level instructions
+        alone cannot reliably enforce privilege boundaries.
+      </p>
+      <p>
+        <strong>AgentSentry v3.2.1</strong> implements a <strong>deterministic-primary runtime security baseline</strong>
+        positioned directly at the pre-execution tool boundary. Every proposed tool call is intercepted before
+        execution and evaluated against argument provenance lineage, trust-boundary taint tags, capability scopes,
+        and attestation rules&mdash;failing closed whenever untrusted data attempts to steer privileged sinks.
+      </p>
+      <div class="callout callout-warn">
+        <strong>Baseline Scope Notice:</strong> AgentSentry <code>v3.2.1</code> is a hardened, independently audited
+        open-source research baseline&mdash;<strong>not</strong> a peer-reviewed conference paper or production WAF.
+        This release intentionally scopes to the deterministic provenance + attestation runtime baseline and offline
+        reproducible benchmark harness; ongoing follow-up conference research is kept separate.
+      </div>
+    </section>
+
+    <section id="findings">
+      <h2>Verified Baseline Findings</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-tag">Deterministic Primary (Track B1)</div>
+          <h3>Provenance Beats Learned Surprisal</h3>
+          <p>
+            Systematic ablation established that deterministic argument provenance + attestation achieves
+            <strong>1.000 AUROC</strong> with <strong>0 clean false alarms</strong> in offline replay, whereas
+            learned trajectory surprisal features alone yielded negative/inconclusive generalization.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-tag">Core v1 &amp; Banking Replay</div>
+          <h3>Fail-Closed Pre-Execution Blocking</h3>
+          <p>
+            Blocked <strong>34/34</strong> observed exploits with <strong>0/120</strong> false alarms on unseen clean
+            servers in the core v1 setting, and blocked <strong>14/14</strong> banking bypasses with
+            <strong>40/40</strong> benign zero-blocks in single-turn offline replay.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-tag warn">Transparent Negative Findings</div>
+          <h3>Honest Epistemic Calibration</h3>
+          <p>
+            Stage 1 live pilot audit explicitly documented historical calibration failures and preserved negative
+            ML-trajectory findings rather than suppressing them, motivating the shift to deterministic-primary enforcement.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology">
+      <h2>Pre-Execution Architecture</h2>
+      <div class="figure-card">
+        <img src="figures/agentsentry_architecture.svg" alt="AgentSentry v3.2.1 deterministic-primary pre-execution architecture">
+        <div class="figure-caption">
+          <strong>Figure 1 &mdash; AgentSentry v3.2.1 Architecture.</strong> Deterministic argument provenance lineage
+          and capability attestation sit directly at the pre-execution tool boundary, blocking tainted sinks before
+          harm while logging auxiliary trajectory telemetry without introducing false alarms.
+        </div>
+        <div class="figure-links">
+          <a href="figures/agentsentry_architecture.svg">SVG</a>
+          <a href="https://github.com/preetb1199/AgentSentry/blob/main/docs/DESIGN.md">Design Spec &rarr;</a>
+          <a href="https://github.com/preetb1199/AgentSentry/blob/main/docs/THREAT_MODEL.md">Threat Model &rarr;</a>
+        </div>
+      </div>
+      <div class="formula-box">
+        Tool Proposal (tool, args) &rarr; Provenance Lineage &amp; Taint Check &rarr; Capability &amp; Attestation Gate &rarr; Allow / Fail-Closed Block
+      </div>
+      <p>
+        AgentSentry separates untrusted observation channels from user-authorized intent by tracking value-level
+        provenance across multi-step tool trajectories. High-impact tool sinks require either clean user-originating
+        arguments or explicit capability attestation, preventing untrusted content from smuggling unauthorized
+        recipients, destinations, or commands into tool calls.
+      </p>
+    </section>
+
+    <section id="limitations">
+      <h2>Limitations &amp; Audit Disclosures</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Boundary</th><th>Verified Scope &amp; Caveat</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Single-Turn Offline Replay Caveat</strong></td><td>The 14/14 banking bypass and 40/40 benign replay checks evaluate deterministic policy rules over recorded traces rather than live multi-turn adaptive attackers.</td></tr>
+            <tr><td><strong>Learned Trajectory Features</strong></td><td>Learned Markov/trajectory scoring is retained strictly as an auxiliary negative-finding ablation; deterministic provenance+attestation is the primary enforcement boundary.</td></tr>
+            <tr><td><strong>Controlled Benchmark Setting</strong></td><td>Evaluated on synthetic MCP server suites and AgentDojo harness configurations; production deployment requires domain-specific capability policies.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reproduce">
+      <h2>Offline Quick Start ($0.00 API Spend)</h2>
+<pre>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Static lint &amp; full 156-test offline verification suite
+ruff check src tests
+pytest -q</pre>
+    </section>
+
+    <section id="citation">
+      <h2>Citation &amp; Author</h2>
+<pre>@software{baxi2026agentsentry,
+  author  = {Baxi, Preet},
+  title   = {AgentSentry: Deterministic Provenance and Pre-Execution Runtime Security Baseline for Tool-Using AI Agents},
+  year    = {2026},
+  version = {3.2.1},
+  note    = {Open-source research baseline (not a peer-reviewed conference paper)}
+}</pre>
+      <p>
+        <strong>Preet Baxi</strong> &middot;
+        <a href="https://www.preet-baxi.com/">Personal Website</a> &middot;
+        <a href="https://www.preet-baxi.com/research/">Research Directory</a> &middot;
+        <a href="https://github.com/preetb1199">GitHub</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    AgentSentry v3.2.1 Research Baseline &middot; MIT License &middot;
+    <a href="https://www.preet-baxi.com/">preet-baxi.com</a>
+  </footer>
+</body>
+</html>

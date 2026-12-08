@@ -1,0 +1,15 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = [
+    "E501",    # line length handled by formatter where needed
+    "B008",    # function calls in defaults (dataclass fields use default_factory already)
+    "B904",    # raise-from in retry wrappers is intentional
+    "B006",    # mutable defaults match AgentDojo's pipeline-element interface
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["E402"]
+"scripts/*" = ["E402"]

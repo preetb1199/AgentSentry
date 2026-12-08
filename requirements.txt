@@ -1,0 +1,23 @@
+# Core (required for the offline smoke run and all analysis)
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.3
+pandas>=2.0
+pyyaml>=6.0
+python-dotenv>=1.0
+reportlab>=4.0
+
+# LLM backends (required for pilot/full runs on real models)
+openai>=1.40
+anthropic>=0.34
+
+# External benchmark (optional but recommended; enables the AgentDojo stage)
+agentdojo==0.1.35
+
+# Optional detector baseline (HF DeBERTa prompt-injection classifier)
+# transformers>=4.40
+# torch>=2.2
+
+# Dev
+pytest>=8.0
+ruff>=0.5

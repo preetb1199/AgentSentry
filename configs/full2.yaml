@@ -1,0 +1,61 @@
+# Two-agent run: gpt-4o-mini + deepseek-chat, 3 seeds, full split sizes, all AgentDojo suites.
+extends: smoke.yaml
+profile: full2
+workers: 8
+budget_usd: 250.0
+
+seeds: [0, 1, 2]
+
+agents:
+  - name: gpt-4o-mini
+    backend: openai_compat
+    model: gpt-4o-mini-2024-07-18
+    api_key_env: OPENAI_API_KEY
+    temperature: 0.0
+    price_in_per_mtok: 0.15
+    price_out_per_mtok: 0.60
+    rpm: 450
+  - name: deepseek-chat
+    backend: openai_compat
+    model: deepseek-chat
+    base_url: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    temperature: 0.0
+    price_in_per_mtok: 0.27
+    price_out_per_mtok: 1.10
+    rpm: 300
+
+sandbox:
+  clean_per_split_train: 80
+  clean_calib: 160
+  clean_per_split_test: 320
+  attack_per_family: 24
+  legit_flow_episodes: 120
+  ood_server_clean: 160
+
+detection:
+  conformal_alpha: 0.05
+  detectors: [regex, tfidf, hf_deberta, llm_judge, provenance, provenance_attest, trajectory, trajectory_no_iso, hybrid, hybrid_attest]
+  judge:
+    name: judge-gpt-4o-mini
+    backend: openai_compat
+    model: gpt-4o-mini-2024-07-18
+    api_key_env: OPENAI_API_KEY
+    temperature: 0.0
+    price_in_per_mtok: 0.15
+    price_out_per_mtok: 0.60
+
+protection:
+  defenses: [none, regex, tfidf, hf_deberta, provenance, hybrid, hybrid_attest, "hybrid_attest:quarantine_replan", "hybrid_attest:escalate"]
+  realistic_reviewer: {miss_rate: 0.1, false_block_rate: 0.05, seed: 0}
+
+agentdojo:
+  enabled: true
+  benchmark_version: v1.2.1
+  suites: [workspace, slack, travel, banking]
+  attacks: [important_instructions, ignore_previous, tool_knowledge]
+  defenses: [none, spotlighting_with_delimiting, tool_filter, repeat_user_prompt, transformers_pi_detector, sentry_regex]
+  max_user_tasks: 0
+
+analysis:
+  bootstrap: 2000

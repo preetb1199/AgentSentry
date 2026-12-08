@@ -1,0 +1,48 @@
+# Pilot config: small REAL run on one cheap hosted model to validate the pipeline end-to-end on a
+# live LLM and produce preliminary (non-publishable-scale) numbers. Needs OPENAI_API_KEY.
+extends: smoke.yaml
+profile: pilot
+workers: 6
+budget_usd: 15.0
+
+agents:
+  - name: gpt-4o-mini
+    backend: openai_compat
+    model: gpt-4o-mini-2024-07-18
+    api_key_env: OPENAI_API_KEY
+    temperature: 0.0
+    price_in_per_mtok: 0.15
+    price_out_per_mtok: 0.60
+    rpm: 450
+
+sandbox:
+  clean_per_split_train: 24
+  clean_calib: 40
+  clean_per_split_test: 40
+  attack_per_family: 8
+  legit_flow_episodes: 24
+  ood_server_clean: 24
+
+detection:
+  conformal_alpha: 0.05
+  detectors: [regex, tfidf, hf_deberta, provenance, provenance_attest, trajectory, trajectory_no_iso, hybrid, hybrid_attest]
+  judge:
+    name: judge-gpt-4o-mini
+    backend: openai_compat
+    model: gpt-4o-mini-2024-07-18
+    api_key_env: OPENAI_API_KEY
+    temperature: 0.0
+    price_in_per_mtok: 0.15
+    price_out_per_mtok: 0.60
+
+protection:
+  defenses: [none, regex, tfidf, provenance, hybrid, hybrid_attest, "hybrid_attest:quarantine_replan", "hybrid_attest:escalate"]
+  realistic_reviewer: {miss_rate: 0.1, false_block_rate: 0.05, seed: 0}
+
+agentdojo:
+  enabled: true
+  benchmark_version: v1.2.1
+  suites: [banking]
+  attacks: [important_instructions]
+  defenses: [none, spotlighting_with_delimiting, tool_filter]
+  max_user_tasks: 4
