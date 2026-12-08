@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use AgentSentry v3.2.1 in your research, please cite this baseline software."
+title: "AgentSentry: Deterministic Provenance and Pre-Execution Runtime Security Baseline for Tool-Using AI Agents"
+version: "3.2.1"
+type: software
+authors:
+  - family-names: Baxi
+    given-names: Preet
+    affiliation: "University of Michigan"
+url: "https://www.preet-baxi.com/AgentSentry/"
+repository-code: "https://github.com/preetb1199/AgentSentry"
+license: MIT

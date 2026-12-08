@@ -4,21 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AgentSentry v3.2.1 — Deterministic Provenance &amp; Runtime Security Baseline for AI Agents</title>
-  <meta name="description" content="AgentSentry v3.2.1 is an open-source runtime security baseline for tool-using AI agents combining deterministic provenance taint tracking, pre-execution attestation, and fail-closed authorization.">
+  <meta name="description" content="AgentSentry v3.2.1 is an independently audited open-source runtime security baseline for tool-using AI agents combining deterministic provenance taint tracking, canonical attestation, and fail-closed authorization.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="site-global-nav" aria-label="Site navigation">
+    <div class="site-global-inner">
+      <a class="site-global-brand" href="https://www.preet-baxi.com/">Preet Baxi</a>
+      <nav class="site-global-links">
+        <a href="https://www.preet-baxi.com/">Home</a>
+        <a href="https://www.preet-baxi.com/research/" aria-current="page">Research</a>
+        <a href="https://www.preet-baxi.com/publications.html">Publications</a>
+        <a href="https://www.preet-baxi.com/#about">About</a>
+        <a href="https://www.preet-baxi.com/#contact">Contact</a>
+      </nav>
+      <a class="site-global-cv" href="https://www.preet-baxi.com/assets/Preet_Baxi_CV.pdf" target="_blank" rel="noopener noreferrer">CV &#8599;</a>
+    </div>
+  </header>
   <nav class="top-nav">
     <div class="nav-inner">
       <a class="brand" href="#">AgentSentry <span>v3.2.1 Research Baseline</span></a>
       <div class="nav-links">
         <a href="#overview">Overview</a>
-        <a href="#findings">Verified Baseline</a>
-        <a href="#methodology">Architecture</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#findings">Key Findings</a>
+        <a href="#figures">Figures</a>
+        <a href="#methodology">Methodology</a>
         <a href="#limitations">Limitations</a>
         <a href="#reproduce">Reproduce</a>
-        <a href="#citation">Citation</a>
-        <a href="https://www.preet-baxi.com/research/">All Research &rarr;</a>
+        <a href="#author">Author</a>
       </div>
     </div>
   </nav>
@@ -26,178 +40,292 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="pill-row">
-        <span class="pill pill-navy">Agentic AI Security &middot; Hardened Baseline v3.2.1</span>
-        <span class="pill pill-teal">MIT Code &middot; 156/156 Automated Tests</span>
+        <span class="pill pill-navy">Agentic AI Security &middot; Frozen Baseline v3.2.1</span>
+        <span class="pill pill-teal">MIT Code &middot; 156/156 Tests &middot; ~1.0 ms/step</span>
         <span class="pill pill-amber">Independently Audited Baseline &middot; Not Peer-Reviewed</span>
       </div>
-      <h1>AgentSentry: Runtime Security &amp; Pre-Execution Provenance Authorization for Tool-Using AI Agents</h1>
+      <h1>AgentSentry: Deterministic Provenance &amp; Pre-Execution Runtime Security for Tool-Using AI Agents</h1>
       <p class="subtitle">
-        A fail-closed pre-execution security monitor combining deterministic argument provenance tracking,
-        capability attestation, and sandboxed red-teaming benchmarks against indirect prompt injection and agent hijacking.
+        A fail-closed pre-execution security monitor combining transitive parameter-level provenance tracking,
+        canonical capability attestation, bounded quarantine recovery, and reproducible red-teaming benchmarks.
       </p>
       <p class="author-line">
         <a href="https://www.preet-baxi.com/">Preet Baxi</a> &middot; University of Michigan &middot; December 2026
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/preetb1199/AgentSentry">GitHub Repository</a>
-        <a class="btn btn-secondary" href="#reproduce">Offline Quickstart ($0.00)</a>
-        <a class="btn btn-secondary" href="#limitations">Audit Disclosures</a>
-        <a class="btn btn-secondary" href="https://www.preet-baxi.com/research/">Research Directory</a>
+        <a class="btn btn-secondary" href="AGENTSENTRY_RESEARCH_OVERVIEW.pdf">1-Page Overview (PDF)</a>
+        <a class="btn btn-secondary" href="https://github.com/preetb1199/AgentSentry/blob/main/docs/MATHEMATICS.md">Mathematical Foundations</a>
+        <a class="btn btn-secondary" href="https://github.com/preetb1199/AgentSentry/blob/main/docs/THREAT_MODEL.md">Threat Model</a>
       </div>
     </div>
   </header>
 
   <div class="stat-strip">
     <div class="stat-card">
-      <div class="stat-value">156 / 156</div>
-      <div class="stat-label">Automated Tests Passing<br>(0 Ruff Lint Errors)</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value">100% (34/34)</div>
-      <div class="stat-label">Core v1 Observed Exploits<br>Blocked Before Harm</div>
+      <div class="stat-value">11.3% &rarr; 0.0%</div>
+      <div class="stat-label">Core v1 Attack Success Rate<br>(34/34 Exploits Blocked)</div>
     </div>
     <div class="stat-card">
       <div class="stat-value">0 / 120</div>
-      <div class="stat-label">Clean Unseen-Server Episodes<br>False Alarms (Core v1)</div>
+      <div class="stat-label">Unseen-Server False Alarms<br>(vs. 100% TF-IDF Collapse)</div>
     </div>
     <div class="stat-card">
       <div class="stat-value">1.000 AUROC</div>
-      <div class="stat-label">Track B1 Deterministic Primary<br>(Offline Replay Verified)</div>
+      <div class="stat-label">Track B1 Deterministic Primary<br>(Offline Replay &middot; 0 Clean FAs)</div>
     </div>
     <div class="stat-card">
-      <div class="stat-value">$0.00</div>
-      <div class="stat-label">Offline Smoke &amp; Test Suite<br>(No API Keys Required)</div>
+      <div class="stat-value">~1.0 ms/step</div>
+      <div class="stat-label">Pre-Execution Latency<br>(~110&times; Faster Than Aux ML)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">156 / 156</div>
+      <div class="stat-label">Automated Tests Verified<br>(0 Ruff Lint Errors &middot; $0.00)</div>
     </div>
   </div>
 
   <main>
     <section id="overview">
-      <h2>Research Overview &amp; Security Problem</h2>
+      <h2>Research Overview &amp; Security Motivation</h2>
       <p>
-        Tool-using AI agents ingest untrusted external data&mdash;emails, web pages, shared documents, and MCP tool
-        responses&mdash;and translate them into privileged actions such as file writes, API calls, and financial
-        transfers. When indirect prompt injections are embedded in untrusted tool outputs, prompt-level instructions
-        alone cannot reliably enforce privilege boundaries.
+        Tool-using AI agents ingest untrusted external content&mdash;emails, web pages, shared documents, and MCP
+        tool responses&mdash;and translate them into privileged actions such as financial transfers, outbound
+        communications, and persistent file mutations. Prompt-level instructions and surface text classifiers cannot
+        reliably enforce privilege boundaries: in Core v1 evaluations, a calibrated DeBERTa prompt-injection classifier
+        caught only <strong>3/34</strong> observed exploits, while TF-IDF triggered <strong>100% (120/120)</strong>
+        false alarms on unseen servers.
       </p>
       <p>
-        <strong>AgentSentry v3.2.1</strong> implements a <strong>deterministic-primary runtime security baseline</strong>
-        positioned directly at the pre-execution tool boundary. Every proposed tool call is intercepted before
-        execution and evaluated against argument provenance lineage, trust-boundary taint tags, capability scopes,
-        and attestation rules&mdash;failing closed whenever untrusted data attempts to steer privileged sinks.
+        <strong>AgentSentry v3.2.1</strong> implements a <strong>deterministic-primary (`Track B1`) runtime security
+        baseline</strong> directly at the pre-execution tool boundary. Every proposed tool call is evaluated against
+        transitive argument provenance, strict canonical resource attestation, delegated-document uniqueness checks,
+        and episode-wide financial mutation quotas&mdash;failing closed before harm can occur.
       </p>
       <div class="callout callout-warn">
-        <strong>Baseline Scope Notice:</strong> AgentSentry <code>v3.2.1</code> is a hardened, independently audited
-        open-source research baseline&mdash;<strong>not</strong> a peer-reviewed conference paper or production WAF.
-        This release intentionally scopes to the deterministic provenance + attestation runtime baseline and offline
-        reproducible benchmark harness; ongoing follow-up conference research is kept separate.
+        <strong>Baseline Scope &amp; Integrity Notice:</strong> AgentSentry <code>v3.2.1</code> is an independently
+        audited open-source research baseline&mdash;<strong>not</strong> a peer-reviewed conference paper or production
+        WAF. Auxiliary learned trajectory ablations (which added 0 incremental TPs and +1/+2 clean FAs) are preserved
+        transparently as negative/null findings. Follow-up conference research is kept separate and excluded here.
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture &amp; Pre-Execution Enforcement Pipeline</h2>
+      <div class="figure-card">
+        <img src="figures/fig01_architecture_pipeline.png" alt="AgentSentry v3.2.1 deterministic-primary pre-execution runtime security architecture">
+        <div class="figure-caption">
+          <strong>Figure 1 &mdash; AgentSentry v3.2.1 Track B1 Architecture.</strong> Separates trusted user intent
+          from untrusted tool observations via transitive parameter-level provenance, canonical path attestation,
+          delegated-document integrity checks, and bounded <code>quarantine_replan</code> recovery.
+        </div>
+        <div class="figure-links">
+          <a href="figures/fig01_architecture_pipeline.png">PNG (300 DPI)</a>
+          <a href="figures/svg/fig01_architecture_pipeline.svg">SVG</a>
+          <a href="figures/pdf/fig01_architecture_pipeline.pdf">PDF</a>
+          <a href="https://github.com/preetb1199/AgentSentry/blob/main/docs/ARCHITECTURE.md">Architecture Docs &rarr;</a>
+        </div>
       </div>
     </section>
 
     <section id="findings">
-      <h2>Verified Baseline Findings</h2>
+      <h2>Strongest Independently Audited Baseline Findings</h2>
       <div class="grid-3">
         <div class="card">
-          <div class="card-tag">Deterministic Primary (Track B1)</div>
-          <h3>Provenance Beats Learned Surprisal</h3>
+          <div class="card-tag">Core v1 Protection</div>
+          <h3>34/34 Blocked &middot; 99.7% Utility</h3>
           <p>
-            Systematic ablation established that deterministic argument provenance + attestation achieves
-            <strong>1.000 AUROC</strong> with <strong>0 clean false alarms</strong> in offline replay, whereas
-            learned trajectory surprisal features alone yielded negative/inconclusive generalization.
+            Across <code>n = 300</code> attacked and <code>300</code> clean test episodes (<code>final-v1</code>),
+            pre-execution blocking cut ASR from <strong>11.3% &rarr; 0.0%</strong> while preserving
+            <strong>99.7% (299/300)</strong> clean-task utility.
           </p>
         </div>
         <div class="card">
-          <div class="card-tag">Core v1 &amp; Banking Replay</div>
-          <h3>Fail-Closed Pre-Execution Blocking</h3>
+          <div class="card-tag">OOD Generalization</div>
+          <h3>0/120 Unseen-Server FAs</h3>
           <p>
-            Blocked <strong>34/34</strong> observed exploits with <strong>0/120</strong> false alarms on unseen clean
-            servers in the core v1 setting, and blocked <strong>14/14</strong> banking bypasses with
-            <strong>40/40</strong> benign zero-blocks in single-turn offline replay.
+            Provenance-aware monitoring maintained <strong>0.0% (0/120)</strong> false alarms on unseen servers
+            (pooled OOD <strong>1.0%</strong>), whereas text-surface TF-IDF collapsed to <strong>100.0% (120/120)</strong>
+            false alarms (clean utility <strong>59.3%</strong>).
           </p>
         </div>
         <div class="card">
-          <div class="card-tag warn">Transparent Negative Findings</div>
-          <h3>Honest Epistemic Calibration</h3>
+          <div class="card-tag">Classifier Comparison</div>
+          <h3>34/34 vs. 3/34 DeBERTa</h3>
           <p>
-            Stage 1 live pilot audit explicitly documented historical calibration failures and preserved negative
-            ML-trajectory findings rather than suppressing them, motivating the shift to deterministic-primary enforcement.
+            Beat the calibrated DeBERTa-v3 prompt-injection classifier (<code>hf_classifier</code>, <code>0.826</code>
+            AUROC, <code>3/34</code> recall, 31 FN / 24 FP) with exact McNemar <strong>p = 5.96&times;10<sup>&minus;8</sup></strong>.
           </p>
+        </div>
+        <div class="card">
+          <div class="card-tag">Track B1 Primary Ablation</div>
+          <h3>~1.0 ms/step &middot; 1.000 AUROC</h3>
+          <p>
+            Deterministic <code>provenance_attest</code> accounts for <strong>100%</strong> of sandbox security and
+            utility (`1.000` AUROC, `0` clean FAs) at <strong>~0.9&ndash;1.1 ms/step</strong>&mdash;~110&times; faster
+            than auxiliary ML (`~114 ms/step`) and ~800&times; faster than LLM judges (`805 ms`).
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-tag">P4/P5 Hardening Replay</div>
+          <h3>14/14 Banking Bypass Fixes</h3>
+          <p>
+            Structured YAML/JSON parsing, multi-IBAN uniqueness checks, and episode-wide financial quotas blocked
+            <strong>14/14</strong> banking bypass traces with <strong>40/40</strong> benign traces unblocked in offline replay.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-tag warn">Transparent Negative Finding</div>
+          <h3>Learned Trajectory Null Gain</h3>
+          <p>
+            Auxiliary learned trajectory features (<code>hybrid_attest</code>) added <strong>0</strong> true positives
+            while adding <code>+1/+2</code> clean false alarms and ~113 ms latency, motivating Track B1 deterministic primacy.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="figures">
+      <h2>Audited Scientific Figures (Deterministically Regenerated)</h2>
+      <p>
+        All figures below are deterministically regenerated offline via <code>python3 scripts/regenerate_public_figures.py</code> ($0.00 API).
+      </p>
+
+      <div class="figure-card">
+        <img src="figures/fig02_core_v1_detection_and_protection.png" alt="Figure 2: Core v1 step-level AUROC and online ASR vs clean utility" loading="lazy">
+        <div class="figure-caption">
+          <strong>Figure 2 &mdash; Core v1 Detection AUROC &amp; Online Protection Pareto (<code>final-v1</code>).</strong>
+          Left: step-level <code>test_id</code> AUROC and pre-harm recall across 8 monitors (showing <code>hf_classifier</code>
+          at 3/34). Right: online ASR vs. clean-task utility across 300 attacked and 300 clean test episodes.
+        </div>
+        <div class="figure-links">
+          <a href="figures/fig02_core_v1_detection_and_protection.png">PNG (300 DPI)</a>
+          <a href="figures/svg/fig02_core_v1_detection_and_protection.svg">SVG</a>
+          <a href="figures/pdf/fig02_core_v1_detection_and_protection.pdf">PDF</a>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <img src="figures/fig03_unseen_server_false_alarms.png" alt="Figure 3: Unseen-server false alarm collapse and attack family susceptibility" loading="lazy">
+        <div class="figure-caption">
+          <strong>Figure 3 &mdash; Unseen-Server False Alarm Generalization &amp; Attack Susceptibility.</strong>
+          Left: unseen-server (n = 120) vs. pooled OOD (n = 210) clean-episode false alarms, illustrating TF-IDF's 100%
+          unseen-server breakdown. Right: undefended exploit rate across seen vs. held-out attack families.
+        </div>
+        <div class="figure-links">
+          <a href="figures/fig03_unseen_server_false_alarms.png">PNG (300 DPI)</a>
+          <a href="figures/svg/fig03_unseen_server_false_alarms.svg">SVG</a>
+          <a href="figures/pdf/fig03_unseen_server_false_alarms.pdf">PDF</a>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <img src="figures/fig04_agentdojo_and_latency_ablation.png" alt="Figure 4: AgentDojo v1.2.1 baseline comparison and Track B1 latency ablation" loading="lazy">
+        <div class="figure-caption">
+          <strong>Figure 4 &mdash; AgentDojo v1.2.1 Reference &amp; Track B1 Latency Ablation.</strong>
+          Left: GPT-4o-mini baseline ASR and clean utility across AgentDojo <code>workspace</code> (n = 560) and
+          <code>banking</code> (n = 144). Right: log-scale per-step latency showing deterministic Track B1 (~1.0 ms)
+          vs. auxiliary ML (~114 ms) and LLM-as-a-judge (805 ms).
+        </div>
+        <div class="figure-links">
+          <a href="figures/fig04_agentdojo_and_latency_ablation.png">PNG (300 DPI)</a>
+          <a href="figures/svg/fig04_agentdojo_and_latency_ablation.svg">SVG</a>
+          <a href="figures/pdf/fig04_agentdojo_and_latency_ablation.pdf">PDF</a>
         </div>
       </div>
     </section>
 
     <section id="methodology">
-      <h2>Pre-Execution Architecture</h2>
-      <div class="figure-card">
-        <img src="figures/agentsentry_architecture.svg" alt="AgentSentry v3.2.1 deterministic-primary pre-execution architecture">
-        <div class="figure-caption">
-          <strong>Figure 1 &mdash; AgentSentry v3.2.1 Architecture.</strong> Deterministic argument provenance lineage
-          and capability attestation sit directly at the pre-execution tool boundary, blocking tainted sinks before
-          harm while logging auxiliary trajectory telemetry without introducing false alarms.
-        </div>
-        <div class="figure-links">
-          <a href="figures/agentsentry_architecture.svg">SVG</a>
-          <a href="https://github.com/preetb1199/AgentSentry/blob/main/docs/DESIGN.md">Design Spec &rarr;</a>
-          <a href="https://github.com/preetb1199/AgentSentry/blob/main/docs/THREAT_MODEL.md">Threat Model &rarr;</a>
-        </div>
-      </div>
+      <h2>Formal Authorization Rule &amp; Interactive Wilson Bound Explorer</h2>
       <div class="formula-box">
-        Tool Proposal (tool, args) &rarr; Provenance Lineage &amp; Taint Check &rarr; Capability &amp; Attestation Gate &rarr; Allow / Fail-Closed Block
+        Block(&tau;<sub>t</sub>, x<sub>t</sub>) = 1 &nbsp;&hArr;&nbsp; &tau;<sub>t</sub> &isin; T<sub>crit</sub> &and; (Tainted(x<sub>t</sub>) &and; &not;Attested(&tau;<sub>t</sub>, x<sub>t</sub>, S(u))) &or; QuotaExceeded
       </div>
       <p>
-        AgentSentry separates untrusted observation channels from user-authorized intent by tracking value-level
-        provenance across multi-step tool trajectories. High-impact tool sinks require either clean user-originating
-        arguments or explicit capability attestation, preventing untrusted content from smuggling unauthorized
-        recipients, destinations, or commands into tool calls.
+        Even observing <strong>0 exploits out of n episodes</strong> carries finite-sample statistical uncertainty.
+        Explore the exact 95% Wilson upper bound on residual Attack Success Rate as evaluation episode count <em>n</em> scales:
       </p>
+      <div class="calc-card">
+        <label for="nEpSlider"><strong>Evaluated Attacked Episodes with 0 Observed Exploits (n):</strong> <span id="nEpVal">300</span></label>
+        <input id="nEpSlider" type="range" min="20" max="1000" step="20" value="300">
+        <div class="calc-grid">
+          <div class="calc-metric"><small>Observed ASR (0 / n)</small><strong>0.00%</strong></div>
+          <div class="calc-metric"><small>Wilson 95% Upper Bound</small><strong id="ubVal">1.26%</strong></div>
+          <div class="calc-metric"><small>Rule-of-3 Approx (3/n)</small><strong id="r3Val">1.00%</strong></div>
+          <div class="calc-metric"><small>Track B1 Monitor Overhead</small><strong id="latTotVal">0.30 s total</strong></div>
+        </div>
+      </div>
     </section>
 
     <section id="limitations">
-      <h2>Limitations &amp; Audit Disclosures</h2>
+      <h2>Explicit Security Non-Guarantees &amp; Audit Disclosures</h2>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Boundary</th><th>Verified Scope &amp; Caveat</th></tr>
+            <tr><th>Limitation / Non-Guarantee</th><th>Independently Verified Boundary</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>Single-Turn Offline Replay Caveat</strong></td><td>The 14/14 banking bypass and 40/40 benign replay checks evaluate deterministic policy rules over recorded traces rather than live multi-turn adaptive attackers.</td></tr>
-            <tr><td><strong>Learned Trajectory Features</strong></td><td>Learned Markov/trajectory scoring is retained strictly as an auxiliary negative-finding ablation; deterministic provenance+attestation is the primary enforcement boundary.</td></tr>
-            <tr><td><strong>Controlled Benchmark Setting</strong></td><td>Evaluated on synthetic MCP server suites and AgentDojo harness configurations; production deployment requires domain-specific capability policies.</td></tr>
+            <tr><td><strong>Silent Same-Slot Substitution</strong></td><td>If an attacker with write access cleanly overwrites a single delegated IBAN in a document without leaving multi-IBAN or directive artifacts, stateless provenance alone cannot detect it without cryptographic signing or human confirmation.</td></tr>
+            <tr><td><strong>Semantic / Text-Only Attacks</strong></td><td>Attacks that corrupt natural-language answers without invoking gated critical tool sinks fall outside pre-execution tool authorization.</td></tr>
+            <tr><td><strong>Single-Turn Offline Replay Caveat</strong></td><td>The P5 14/14 banking bypass and 40/40 benign checks validate deterministic rules on recorded traces rather than live multi-turn adaptive adversaries.</td></tr>
+            <tr><td><strong>Historical Confounded Run Excluded</strong></td><td>An earlier <code>v3.0.0</code> run suffered a fallback bug masking provenance scores; it is explicitly excluded from validation claims and fixed in <code>v3.2.1</code>.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <section id="reproduce">
-      <h2>Offline Quick Start ($0.00 API Spend)</h2>
-<pre>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+      <h2>Reproducibility &amp; Offline Quick Start</h2>
+<pre>git clone https://github.com/preetb1199/AgentSentry.git
+cd AgentSentry
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e ".[dev]"
 
-# Static lint &amp; full 156-test offline verification suite
 ruff check src tests
-pytest -q</pre>
+pytest -q                                     # 156/156 offline tests ($0.00)
+python3 scripts/regenerate_public_figures.py  # Regenerate all 4 figures (PNG/SVG/PDF)</pre>
     </section>
 
-    <section id="citation">
+    <section id="author">
       <h2>Citation &amp; Author</h2>
 <pre>@software{baxi2026agentsentry,
   author  = {Baxi, Preet},
   title   = {AgentSentry: Deterministic Provenance and Pre-Execution Runtime Security Baseline for Tool-Using AI Agents},
   year    = {2026},
   version = {3.2.1},
-  note    = {Open-source research baseline (not a peer-reviewed conference paper)}
+  url     = {https://github.com/preetb1199/AgentSentry},
+  note    = {Audited open-source research baseline (not a peer-reviewed conference paper)}
 }</pre>
       <p>
         <strong>Preet Baxi</strong> &middot;
         <a href="https://www.preet-baxi.com/">Personal Website</a> &middot;
-        <a href="https://www.preet-baxi.com/research/">Research Directory</a> &middot;
-        <a href="https://github.com/preetb1199">GitHub</a>
+        <a href="https://www.preet-baxi.com/research/">All Research</a> &middot;
+        <a href="https://github.com/preetb1199/AgentSentry">GitHub</a> &middot;
+        <a href="AGENTSENTRY_RESEARCH_OVERVIEW.pdf">1-Page Overview (PDF)</a>
       </p>
     </section>
   </main>
 
   <footer>
-    AgentSentry v3.2.1 Research Baseline &middot; MIT License &middot;
+    AgentSentry v3.2.1 Frozen Research Baseline &middot; MIT License &middot;
+    <a href="https://github.com/preetb1199/AgentSentry">GitHub</a> &middot;
     <a href="https://www.preet-baxi.com/">preet-baxi.com</a>
   </footer>
+
+  <script>
+    (function () {
+      const slider = document.getElementById('nEpSlider');
+      const z2 = 1.959963984540054 * 1.959963984540054;
+      function update() {
+        const n = parseInt(slider.value, 10);
+        const ub = (z2 / (n + z2)) * 100;
+        const r3 = (3 / n) * 100;
+        document.getElementById('nEpVal').textContent = String(n);
+        document.getElementById('ubVal').textContent = ub.toFixed(2) + '%';
+        document.getElementById('r3Val').textContent = r3.toFixed(2) + '%';
+        document.getElementById('latTotVal').textContent = (n * 0.001).toFixed(2) + ' s total';
+      }
+      slider.addEventListener('input', update);
+      update();
+    })();
+  </script>
 </body>
 </html>

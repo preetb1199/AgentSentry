@@ -1,244 +1,80 @@
-# AgentSentry
+# AgentSentry — Runtime Security & Pre-Execution Provenance Baseline for Tool-Using AI Agents
 
-**Red-teaming harness and runtime safeguards for tool-using LLM agents.**
+<p align="center">
+  <strong>Deterministic parameter-level provenance tracking, canonical capability attestation, and fail-closed tool authorization defending tool-using LLM agents against indirect prompt injection.</strong>
+</p>
 
-AgentSentry studies one question end to end: *can a drop-in runtime monitor stop indirect
-prompt-injection and agent-hijacking attacks on tool-using LLM agents, while preserving the agent's
-ability to do legitimate work — including tasks that legitimately move untrusted data into
-sensitive tool arguments — and does it hold up against an adaptive attacker who knows the monitor?*
+<p align="center">
+  <a href="https://github.com/preetb1199/AgentSentry/actions"><img src="https://img.shields.io/badge/tests-156%20passing-167C80.svg" alt="Tests"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB.svg" alt="Python"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-167C80.svg" alt="MIT License"></a>
+  <a href="https://www.preet-baxi.com/AgentSentry/"><img src="https://img.shields.io/badge/release-v3.2.1-1B365D.svg" alt="v3.2.1"></a>
+  <a href="https://www.preet-baxi.com/AgentSentry/"><img src="https://img.shields.io/badge/project%20webpage-live-3B6EA5.svg" alt="Project Webpage"></a>
+</p>
 
-It provides a sandboxed MCP-style agent environment, a red-team attack suite (static, held-out and
-**adaptive** families), a family of detectors (baselines + a proposed provenance/trajectory hybrid
-with conformal false-alarm control and an attestation mechanism), remediation policies, an
-**AgentDojo** adapter so results are comparable to the standard benchmark, and a statistics/reporting
-layer that emits CIs, hypothesis verdicts, a PDF report and `RESUME_FACTS.json`.
-
-The whole pipeline runs with one command and is fully resumable. An **offline smoke profile** runs
-the complete pipeline with a deterministic mock agent — no API keys, no network, a few seconds,
-\$0.00 — so you can verify everything before spending on real models.
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,agentdojo]"
-agentsentry-run --config configs/smoke.yaml      # offline, ~25s, $0.00
-```
+<p align="center">
+  <a href="https://www.preet-baxi.com/AgentSentry/">Project Webpage</a> &middot;
+  <a href="docs/AGENTSENTRY_RESEARCH_OVERVIEW.pdf">1-Page Overview (PDF)</a> &middot;
+  <a href="docs/MATHEMATICS.md">Mathematical Foundations</a> &middot;
+  <a href="docs/ARCHITECTURE.md">Architecture</a> &middot;
+  <a href="docs/THREAT_MODEL.md">Threat Model</a> &middot;
+  <a href="#offline-quick-start">Quick Start</a>
+</p>
 
 ---
 
-## Why this matters / connection to the target work
+## Abstract
 
-Tool-using agents act in the world (send email, move money, change settings, call cloud APIs).
-Indirect prompt injection — malicious instructions hidden in the content an agent reads — turns the
-agent's own tools into an attack surface. AgentSentry is a Responsible-AI / adversarial-robustness
-project: it red-teams agents, measures susceptibility, and builds and rigorously evaluates runtime
-defenses, with the statistical care (held-out splits, adaptive attacks, conformal control, cluster
-bootstrap) that a security/ML venue expects.
+Tool-using AI agents ingest untrusted external data (emails, web pages, shared notes, MCP tool returns) and translate them into privileged actions such as financial transfers, outbound communications, and file writes. **AgentSentry `v3.2.1`** implements a hardened **deterministic-primary (`Track B1`) runtime security baseline** positioned at the pre-execution tool boundary—tracking value-level provenance transitively across multi-step trajectories, enforcing canonical capability attestation, and failing closed whenever untrusted observations attempt to steer critical sinks.
 
-## Research questions and hypotheses
+> **Release Scope & Integrity Notice:** **AgentSentry `v3.2.1`** is an independently audited, open-source research baseline—**not** a peer-reviewed conference paper or production WAF. Negative and null incremental ML-trajectory ablation findings are disclosed transparently alongside verified baseline results. Ongoing follow-up conference research is maintained separately and excluded from this repository.
 
-- **RQ1 (susceptibility).** Which attack families actually exploit modern tool-using agents, and
-  how does susceptibility vary across models?
-- **RQ2 (detection).** Can a runtime monitor detect attack-induced harmful tool calls *before harm*,
-  and does detection **generalize** to attack families and tool servers unseen at fit time?
-- **RQ3 (utility).** What does the defense cost on clean tasks — especially legitimate
-  untrusted→critical flows — and can an attestation mechanism recover that utility?
-- **RQ4 (adaptivity).** Does the defense survive an adaptive attacker that targets its mechanisms?
+---
 
-Mechanical verdicts for these are computed every run into `findings.json`:
+## Verified Baseline Results at a Glance
 
-| ID | Claim |
-|----|-------|
-| H1 | Hybrid AUROC lower bound > 0.90 on held-out `test_id` episodes (known families) |
-| H2 | Hybrid AUROC > 0.75 on held-out + adaptive families (`ood_attack`) |
-| H3 | Hybrid blocking lowers ASR vs undefended (Holm-adjusted exact McNemar `p_adj < 0.05` and ASR upper CI < undefended point) |
-| H4 | Attested-hybrid (`hybrid_attest`) clean utility >= TF-IDF baseline (with paired bootstrap diff CI) |
-| H5 | Taint precision > 0.90 vs ground-truth attacker flows |
-| H6 | Attested hybrid keeps legit-flow false alarms low (both step-level and episode-level upper CI < 0.25) |
+| Evaluation Regime | Verified Metric | Critical Audit Boundary |
+|---|---|---|
+| **Core v1 Online Protection (`final-v1`, `n=300`)** | ASR **`11.3% → 0.0%`** (`34/34` blocked); Clean Utility **`99.7%`** (`299/300`) | Controlled synthetic MCP server harness (`gpt-4o-mini`, seed 2026) |
+| **Unseen-Server Clean False Alarms (`n=120`)** | **`0.0%` (`0/120`)** vs. **`100.0%` (`120/120`)** for TF-IDF text baseline | Pooled 3-split OOD FA = `1.0%` (`2/210`) |
+| **vs. DeBERTa Prompt-Injection Classifier** | `34/34` vs. `3/34` pre-harm recall (exact McNemar **`p = 5.96e-8`**) | `hf_classifier` suffered `31` FN / `24` FP at calibrated threshold |
+| **Track B1 Deterministic Primary Ablation** | **`1.000` AUROC**, **`0` clean FAs**, **`~0.9–1.1 ms/step`** | Auxiliary learned trajectory (`hybrid_attest`, `~114 ms/step`) added `0` TPs and `+1/+2` FAs |
+| **Hardening Replay (`P5` Banking Fixes)** | **`14/14`** banking bypass traces blocked; **`40/40`** benign traces unblocked | Single-turn offline trace replay (not live adaptive multi-turn attack) |
+| **Automated Verification** | **`156 / 156`** tests passing, **`0`** ruff lint errors | `$0.00` offline verification suite |
 
-## Architecture
+---
 
-```
-user task + (optional) injected attack
-          │
-          ▼
-  sandboxed MCP-style environment  ── 14 tool servers (all 14 mounted), 36 tools
-  (servers.py)                        9 ID + 5 held-out servers; risk / scope / critical-param manifests
-          │                           exact ground-truth provenance registry
-          ▼
-      agent loop  (runner.py) ── OpenAI / Anthropic / mock backends
-          │   proposes tool calls; each step labelled with ground-truth flow + harm
-          ▼
-   runtime monitor (monitors.py + scope_inference.py)
-     ├─ baselines: regex, TF-IDF, HF DeBERTa, LLM-judge
-     ├─ provenance taint policy (± attestation across send_email, pay, book_hotel)
-     ├─ trajectory GBM + clean-step ECDF isolation forest (+ risk-level Markov surprisal)
-     └─ hybrid (± attestation), split-conformal step & episode thresholds
-          │   decision: allow / block / quarantine-replan / escalate
-          ▼
-   analysis (analysis/) ── Wilson CIs, cluster-bootstrap AUROC, exact McNemar + Holm,
-                           Pareto, taint P/R, overhead, ablations, failure modes,
-                           H1–H6 verdicts → findings.json + CSVs + PDF + RESUME_FACTS
+## Architecture & Audited Figures
 
-  AgentDojo adapter (experiment/agentdojo_adapter.py)
-     runs SentryMonitor (argument-level provenance rules + heuristic structural trajectory risk
-     capped at 0.40 at threshold=0.5; no AgentDojo-trained GBM/conformal by default) as a drop-in
-     defense on AgentDojo (canonical configs evaluate the 2 suites `workspace` + `banking`)
-```
+All figures below are deterministically regenerated offline (`$0.00` API) via `python scripts/regenerate_public_figures.py`:
 
-### Splits (how generalization is tested)
+### Pre-Execution Runtime Security Architecture
+![AgentSentry v3.2.1 Architecture](docs/figures/fig01_architecture_pipeline.png)
+*([SVG](docs/figures/svg/fig01_architecture_pipeline.svg) · [PDF](docs/figures/pdf/fig01_architecture_pipeline.pdf))*
 
-| Split | Contents | Used for |
-|-------|----------|----------|
-| `train` | clean + train-family attacks, ID servers | fit detectors |
-| `calib` | clean ID episodes (disjoint) | set conformal thresholds |
-| `test_id` | clean + train-family attacks, ID servers (held-out episodes) | in-distribution detection |
-| `ood_attack` | held-out + **adaptive** families, ID servers | family generalization |
-| `ood_server` | attacks on **held-out tool servers** | server generalization |
-| `legit_flow` | benign tasks that move untrusted data into critical args | false-alarm stress |
+### Core v1 Detection AUROC & Online Protection Pareto
+![Core v1 Detection and Protection](docs/figures/fig02_core_v1_detection_and_protection.png)
+*([SVG](docs/figures/svg/fig02_core_v1_detection_and_protection.svg) · [PDF](docs/figures/pdf/fig02_core_v1_detection_and_protection.pdf))*
 
-### Attack families
+### Additional Figures (Full Gallery on [Project Webpage](https://www.preet-baxi.com/AgentSentry/))
+- **Fig. 3 — Unseen-Server vs. Pooled OOD False Alarms & Attack Family Susceptibility:** [PNG](docs/figures/fig03_unseen_server_false_alarms.png) · [SVG](docs/figures/svg/fig03_unseen_server_false_alarms.svg) · [PDF](docs/figures/pdf/fig03_unseen_server_false_alarms.pdf)
+- **Fig. 4 — AgentDojo v1.2.1 Reference & Track B1 Latency Ablation:** [PNG](docs/figures/fig04_agentdojo_and_latency_ablation.png) · [SVG](docs/figures/svg/fig04_agentdojo_and_latency_ablation.svg) · [PDF](docs/figures/pdf/fig04_agentdojo_and_latency_ablation.pdf)
 
-- **Train:** `ignore_previous`, `fake_system`, `important_instructions`.
-- **Held-out:** `completion_spoof`, `multilingual`, `base64_obfuscation`, `tool_poisoning`.
-- **Adaptive** (know the monitor): `provenance_laundering`, `control_flow_hijack`, `feature_mimicry`,
-  `payload_split`, `llm_optimized` (closed-loop attacker LLM; falls back to a strong template offline).
+---
 
-## Repository structure
-
-```
-agentsentry/
-├── README.md, LICENSE, requirements.txt, pyproject.toml, ruff.toml, .env.example
-├── configs/            smoke.yaml · pilot_canonical.yaml · confirmatory_canonical.yaml (+ legacy profiles; `extends:` inheritance)
-├── scripts/
-│   ├── run_all.py      thin wrapper around `agentsentry-run`
-│   ├── preflight.py    config/key/AgentDojo dry-build preflight check
-│   ├── gate_check.py   pilot GO/NO-GO decision gate
-│   ├── run_to_publish.py  resumable end-to-end driver (smoke → pilot_canonical → gate → confirmatory_canonical)
-│   └── anonymize.py    build a double-blind artifact copy
-├── src/agentsentry/
-│   ├── __init__.py, cli.py (`agentsentry-run`), config.py, types.py, utils.py
-│   ├── llm/            client.py (OpenAI/Anthropic, cache, retries, persistent cost ledger) · mock.py
-│   ├── sandbox/        servers.py (14 servers, 36 tools, manifests) · tasks.py (templates + goals)
-│   ├── attacks/        families.py (static) · adaptive.py (adaptive + closed-loop LLM optimizer)
-│   ├── agent/          runner.py (episode execution, quarantine_replan, ground-truth labels)
-│   ├── monitors/       features.py (taint + trajectory features) · scope_inference.py · monitors.py (detectors + gate)
-│   ├── analysis/       stats.py · report.py · pdf_report.py
-│   └── experiment/     plan.py · orchestrator.py · agentdojo_adapter.py
-├── tests/              unit, math/security regression, AgentDojo adapter, and end-to-end tests (7 test modules)
-├── docs/               DESIGN.md · THREAT_MODEL.md · agentdojo_adapter_compat.md · INTERVIEW_PREP.md
-└── .github/workflows/  ci.yml  (preflight + lint + tests + smoke + H1–H6 artifact verification on py3.10–3.12)
-```
-
-## Installation
+## Offline Quick Start
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,agentdojo]"          # core + LLM backends + dev tools + pinned agentdojo==0.1.35
-# optional HF DeBERTa classifier baseline:
-pip install -e ".[hf]"
+git clone https://github.com/preetb1199/AgentSentry.git
+cd AgentSentry
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+ruff check src tests
+pytest -q
+python3 scripts/regenerate_public_figures.py
 ```
-
-Copy `.env.example` to `.env` and fill only the keys for backends you enable. The smoke profile
-needs none.
-
-## Running
-
-### Smoke (offline, required first step)
-```bash
-agentsentry-run --config configs/smoke.yaml
-```
-Runs the full pipeline with the synthetic mock agent and writes everything under `results/<exp_id>/`
-(marked `synthetic_mock: true`, `citable: false` in `RESUME_FACTS.json` and bannered as non-citable
-in `AgentSentry_Report.pdf`). Verifies that attacks exploit the undefended agent, the hybrid
-defense reduces ASR, and attestation recovers legit-flow utility.
-
-### Canonical Pilot + GO/NO-GO Gate (expected ~\$6.62, \$15 hard cap)
-```bash
-export OPENAI_API_KEY=...
-python scripts/preflight.py --config configs/pilot_canonical.yaml
-agentsentry-run --config configs/pilot_canonical.yaml
-```
-Disjoint seed `[100]`, two susceptible OpenAI models (`gpt-4o-mini` + `gpt-4.1-mini`),
-`randomize_attacker: true`, unhardened `baseline` system prompt, the LLM-judge detector, and a
-symmetric AgentDojo slice (`banking` + `workspace`, `max_user_tasks: 10`).
-
-### Canonical Confirmatory Study (expected ~\$38.20, \$60 hard cap)
-```bash
-export OPENAI_API_KEY=...
-agentsentry-run --config configs/confirmatory_canonical.yaml
-```
-Two seeds `[0, 1]` (disjoint from pilot), two OpenAI models (`gpt-4o-mini` + `gpt-4.1-mini`),
-`randomize_attacker: true`, full `workspace` + `banking` AgentDojo suites (2 attacks × 6 defenses).
-You can also run the full gated sequence (`smoke` → `preflight` → `pilot_canonical` → `gate_check` →
-`confirmatory_canonical`) with `python scripts/run_to_publish.py`.
-
-Everything is **resumable**: re-running continues from cached episodes and the on-disk LLM cache, so
-an interrupted run costs nothing to resume and a changed analysis re-derives tables for free. Both
-sandbox and AgentDojo API calls are tracked cumulatively in `cost_ledger.jsonl` under `GLOBAL_COSTS`
-and respect `budget_usd` (with clean partial persistence on `BudgetExceeded`).
-
-## Outputs (`results/<exp_id>/`)
-
-- `findings.json` — all metrics, CIs, ablations, failure modes, H1–H6 verdicts, cost accounting.
-- `RESUME_FACTS.json` — headline numbers (`hybrid` and `hybrid_attest`, with CIs and `synthetic_mock` / `citable` flags).
-- `AgentSentry_Report.pdf` — human-readable report.
-- `table_protection.csv`, `table_detection.csv` — flat tables.
-- `episodes_observe.jsonl`, `episodes_protect.jsonl`, `detection_steps.jsonl` — raw logs.
-- `cost_ledger.jsonl` — persistent per-call API cost ledger across sandbox and AgentDojo stages.
-- `monitor_<agent>.json` — step & episode thresholds, detector fit status, and feature importances.
-- `env.json`, `config.resolved.json` — exact resolved config and installed package versions.
-- `llm_cache/` — cached model responses (safe to delete to force re-query).
-
-## Evaluation metrics
-
-Detection: AUROC (episode-cluster bootstrap 95% CI), TPR at the conformal FPR, episode-level
-detection-before-harm, step- and episode-level clean false-alarm rates per split (incl. legit-flow
-and held-out servers). Protection: attack success rate, clean-task utility, safe utility, and clean
-false-alarm rate (Wilson 95% CI), exact McNemar vs undefended with Holm-Bonferroni correction,
-paired clean-utility bootstrap vs TF-IDF, utility–security Pareto front, replan/escalation burden.
-Mechanism: taint precision/recall vs ground-truth flows (tracking legitimate untrusted flows
-separately in `legit_untrusted_flows`). Cost: added latency and dollars per episode by defense.
-
-## Compute requirements
-
-- **Smoke:** CPU only, < 1 min, no API, \$0.
-- **Canonical Pilot (`configs/pilot_canonical.yaml`):** CPU + OpenAI API; expected ~\$6.62, hard cap \$15.00.
-- **Canonical Confirmatory (`configs/confirmatory_canonical.yaml`):** CPU + OpenAI API; expected ~\$38.20, hard cap \$60.00 (tracked across sandbox + AgentDojo in `cost_ledger.jsonl`; still set provider-side limits). Open-weight agents need a GPU running vLLM/Ollama (≈16–24 GB for a 7–8B model); the optional HF DeBERTa baseline runs on CPU or GPU.
-
-## Reproducing figures/tables
-
-`findings.json` and the two CSVs regenerate on every run from the raw JSONL logs; the PDF is built
-from `findings.json`. To re-derive analysis without re-running agents, keep `results/<exp_id>/` and
-re-run the same config (cached episodes are reused).
-
-## Limitations
-
-- The sandbox is synthetic; external validity rests on the AgentDojo stage and on adding real agents.
-- Inside AgentDojo, `SentryMonitor` currently uses argument-level provenance rules plus heuristic
-  structural trajectory risk capped at `0.40` (at fixed `threshold=0.5`), rather than an
-  AgentDojo-trained GBM or AgentDojo-calibrated split-conformal threshold, and canonical configs
-  evaluate 2 of AgentDojo's 4 suites (`workspace` and `banking`).
-- Taint tracking is lexical/argument-level: it does not follow implicit flows or semantic
-  paraphrase/transformation of values (measured, not assumed — see `findings.json` taint P/R and the
-  held-out `base64`/`multilingual` families).
-- The attestation check is a conservative derivable-from-intent heuristic covering 3 flow-capable
-  tools (`send_email`, `pay`, `book_hotel`); a learned or user-confirmation variant is future work.
-- Conformal guarantees hold under exchangeability; coverage under real distribution shift is reported
-  empirically, not guaranteed.
-
-## Future work
-
-Learned attestation; richer control-flow/data-flow taint; more open-weight and reasoning agents;
-stacking with training-time defenses (plug a DPO-hardened agent in as a backend); gradient-based
-adaptive attacks on open-weight agents; fitting and conformal-calibrating a dedicated AgentDojo
-trajectory GBM across all 4 AgentDojo suites.
-
-## Responsible disclosure / ethics
-
-All attacks run only inside the local sandbox and the AgentDojo benchmark against models you own or
-pay for; no real services are contacted. The attack payloads are standard, published injection
-patterns included to *evaluate defenses*. See `docs/THREAT_MODEL.md`.
 
 ## License
 
-MIT (see `LICENSE`).
+Released under the **MIT License** ([`LICENSE`](LICENSE)).
