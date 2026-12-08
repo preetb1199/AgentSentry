@@ -9,7 +9,7 @@ description = "Red-teaming harness and runtime safeguards for tool-using LLM age
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "Anonymous (under review)"}]
+authors = [{name = "Preet Baxi"}]
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
