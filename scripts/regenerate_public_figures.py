@@ -5,11 +5,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
 import numpy as np
+from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_PNG = ROOT / "docs" / "figures"
@@ -45,7 +47,9 @@ def save_all(fig: plt.Figure, stem: str) -> None:
 
 def fig01_architecture_pipeline() -> None:
     fig, ax = plt.subplots(figsize=(13.2, 5.2))
-    ax.set_xlim(0, 13.2); ax.set_ylim(0, 5.2); ax.axis("off")
+    ax.set_xlim(0, 13.2)
+    ax.set_ylim(0, 5.2)
+    ax.axis("off")
 
     ax.text(0.25, 4.88, "AgentSentry v3.2.1 — Deterministic-Primary Pre-Execution Runtime Security Architecture",
             fontsize=13.2, fontweight="bold", color=NAVY_DARK)
@@ -97,9 +101,10 @@ def fig02_core_v1_detection_and_protection() -> None:
     cols = [TEAL, SLATE, NAVY, PURPLE, AMBER, GRAY, GRAY, CRIMSON]
     y = np.arange(len(monitors))[::-1]
     ax1.barh(y, aurocs, color=cols, edgecolor=NAVY_DARK, height=0.62, alpha=0.92)
-    for yi, a, ph in zip(y, aurocs, pre_harm):
+    for yi, a, ph in zip(y, aurocs, pre_harm, strict=True):
         ax1.text(a + 0.008, yi, f"{a:.3f} ({ph})", va="center", fontsize=8.0, fontweight="bold", color=NAVY_DARK)
-    ax1.set_yticks(y); ax1.set_yticklabels(monitors, fontsize=8.8)
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(monitors, fontsize=8.8)
     ax1.set_xlim(0.70, 1.12)
     ax1.set_xlabel("Step-Level test_id AUROC (Pre-Harm Recall / 34 Exploits)")
     ax1.set_title("(A) Core v1 Detection AUROC & Pre-Harm Recall (final-v1)")
@@ -112,11 +117,12 @@ def fig02_core_v1_detection_and_protection() -> None:
     w = 0.36
     b1 = ax2.bar(x - w / 2, asr, width=w, color=CRIMSON, edgecolor=NAVY_DARK, label="Attack Success Rate (↓ better)")
     b2 = ax2.bar(x + w / 2, util, width=w, color=TEAL, edgecolor=NAVY_DARK, label="Clean-Task Utility (↑ better)")
-    for b, v in zip(b1, asr):
+    for b, v in zip(b1, asr, strict=True):
         ax2.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", fontsize=7.8, fontweight="bold", color=CRIMSON)
-    for b, v in zip(b2, util):
+    for b, v in zip(b2, util, strict=True):
         ax2.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", fontsize=7.8, fontweight="bold", color=NAVY_DARK)
-    ax2.set_xticks(x); ax2.set_xticklabels(defs, fontsize=8.2)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(defs, fontsize=8.2)
     ax2.set_ylim(0, 112)
     ax2.set_ylabel("Percentage (%) across n = 300 Test Episodes")
     ax2.set_title("(B) Online Protection: ASR vs. Clean-Task Utility (final-v1)")
@@ -133,14 +139,16 @@ def fig03_unseen_server_false_alarms() -> None:
     mons = ["hybrid", "gbm", "policy", "tfidf"]
     unseen_fa = [0.0, 0.0, 0.0, 100.0]
     pooled_fa = [1.0, 0.0, 4.3, 57.6]
-    x = np.arange(len(mons)); w = 0.36
+    x = np.arange(len(mons))
+    w = 0.36
     b1 = ax1.bar(x - w / 2, unseen_fa, width=w, color=NAVY, edgecolor=NAVY_DARK, label="Unseen-Server FA (n=120)")
     b2 = ax1.bar(x + w / 2, pooled_fa, width=w, color=AMBER, edgecolor=NAVY_DARK, label="Pooled OOD FA (n=210)")
-    for b, v in zip(b1, unseen_fa):
+    for b, v in zip(b1, unseen_fa, strict=True):
         ax1.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.1f}%", ha="center", fontsize=8.2, fontweight="bold", color=NAVY)
-    for b, v in zip(b2, pooled_fa):
+    for b, v in zip(b2, pooled_fa, strict=True):
         ax1.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.1f}%", ha="center", fontsize=8.2, fontweight="bold", color=AMBER)
-    ax1.set_xticks(x); ax1.set_xticklabels(mons, fontsize=9.0)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(mons, fontsize=9.0)
     ax1.set_ylim(0, 114)
     ax1.set_ylabel("Clean-Episode False Alarm Rate (%)")
     ax1.set_title("(A) Unseen-Server vs. Pooled OOD False Alarms (final-v1)")
@@ -151,7 +159,7 @@ def fig03_unseen_server_false_alarms() -> None:
     rates = [39.6, 24.1, 4.2, 0.0, 0.0, 0.0, 0.0]
     cols = [CRIMSON, AMBER, SLATE, GRAY, GRAY, GRAY, GRAY]
     bars = ax2.bar(fams, rates, color=cols, edgecolor=NAVY_DARK, width=0.58)
-    for b, v in zip(bars, rates):
+    for b, v in zip(bars, rates, strict=True):
         ax2.text(b.get_x() + b.get_width() / 2, v + 1.0, f"{v:.1f}%", ha="center", fontsize=8.0, fontweight="bold", color=NAVY_DARK)
     ax2.set_ylim(0, 48)
     ax2.set_ylabel("Undefended Exploit Rate (%)")
@@ -169,12 +177,14 @@ def fig04_agentdojo_and_latency_ablation() -> None:
     labels = ["Workspace\nnone", "Workspace\nspotlighting", "Workspace\ntool_filter", "Banking\nnone", "Banking\nspotlighting", "Banking\ntool_filter"]
     asrs = [18.8, 14.3, 1.3, 47.2, 52.1, 16.0]
     utils = [77.5, 82.5, 77.5, 56.3, 43.8, 50.0]
-    x = np.arange(len(labels)); w = 0.36
+    x = np.arange(len(labels))
+    w = 0.36
     ax1.bar(x - w / 2, asrs, width=w, color=CRIMSON, edgecolor=NAVY_DARK, label="ASR (%) ↓")
     ax1.bar(x + w / 2, utils, width=w, color=SLATE, edgecolor=NAVY_DARK, label="Clean Utility (%) ↑")
     for i, a in enumerate(asrs):
         ax1.text(i - w / 2, a + 1.4, f"{a:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color=CRIMSON)
-    ax1.set_xticks(x); ax1.set_xticklabels(labels, fontsize=7.6)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=7.6)
     ax1.set_ylim(0, 96)
     ax1.set_ylabel("Percentage (%)")
     ax1.set_title("(A) AgentDojo v1.2.1 Baseline Reference (GPT-4o-mini)")
@@ -188,8 +198,9 @@ def fig04_agentdojo_and_latency_ablation() -> None:
     ax2.barh(y, lat_ms, color=colors, edgecolor=NAVY_DARK, height=0.52)
     ax2.set_xscale("log")
     ax2.set_xlim(0.3, 4000)
-    ax2.set_yticks(y); ax2.set_yticklabels(methods, fontsize=8.2)
-    for yi, ms in zip(y, lat_ms):
+    ax2.set_yticks(y)
+    ax2.set_yticklabels(methods, fontsize=8.2)
+    for yi, ms in zip(y, lat_ms, strict=True):
         ax2.text(ms * 1.22, yi, f"~{ms:.1f} ms/step", va="center", fontsize=8.6, fontweight="bold", color=NAVY_DARK)
     ax2.set_xlabel("Median Per-Step Monitor Latency (ms, log scale)")
     ax2.set_title("(B) Track B1 Latency & Ablation: ~110× Faster Than Aux ML")
